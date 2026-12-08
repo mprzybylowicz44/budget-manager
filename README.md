@@ -8,3 +8,27 @@
 - Analiza i raportowanie budżetu: wyliczanie sumy przychodów, sumy wydatków, aktualnego salda, generowanie podsumowania finansowego.
 - Walidacja danych i obsługa błędów: blokowanie wprowadzania ujemnych kwot transakcji oraz informowanie użytkownika o błędach.
 - Interfejs graficzny: obsługa wszystkich funkcji programu za pomocą aplikacji okienkowej.
+
+## Stan realizacji
+
+Aplikacja jest obecnie w wersji tekstowej (konsola).
+
+- [x] Klasy podstawowe: kwoty w groszach, daty, reguły walidacji
+- [ ] Rejestracja transakcji jednorazowych
+- [ ] Kategoryzacja wydatków
+- [ ] Walidacja danych i obsługa błędów
+- [ ] Zarządzanie profilem użytkownika
+- [ ] Analiza i raportowanie budżetu
+- [ ] Cele oszczędnościowe
+- [ ] Obsługa transakcji cyklicznych
+- [ ] Zapis danych w pliku (dane zostają po zamknięciu programu)
+- [ ] Interfejs graficzny
+
+## Kompilacja i uruchomienie
+
+Wymagania: Windows oraz Visual Studio z narzędziami C++ (kompilator MSVC).
+
+```powershell
+.\build.ps1
+.\build\budzet.exe
+```
