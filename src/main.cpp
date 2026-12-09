@@ -1,12 +1,11 @@
-// Budżet domowy - aplikacja tekstowa (w budowie).
+// Budżet domowy - aplikacja tekstowa.
 
-#include "Data.h"
+#include "AplikacjaKonsolowa.h"
 
 #include <iostream>
 
 int main() {
-    std::cout << "=== Budzet domowy ===\n";
-    std::cout << "Dzisiaj jest " << Data::dzisiaj().tekst() << "\n";
-    std::cout << "Program w budowie.\n";
-    return 0;
+    Budzet budzet;
+    AplikacjaKonsolowa aplikacja(budzet, std::cin, std::cout, Data::dzisiaj());
+    return aplikacja.uruchom();
 }

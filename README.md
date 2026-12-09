@@ -14,10 +14,10 @@
 Aplikacja jest obecnie w wersji tekstowej (konsola).
 
 - [x] Klasy podstawowe: kwoty w groszach, daty, reguły walidacji
-- [ ] Rejestracja transakcji jednorazowych
-- [ ] Kategoryzacja wydatków
-- [ ] Walidacja danych i obsługa błędów
-- [ ] Zarządzanie profilem użytkownika
+- [x] Rejestracja transakcji jednorazowych
+- [x] Kategoryzacja wydatków
+- [x] Walidacja danych i obsługa błędów
+- [x] Zarządzanie profilem użytkownika
 - [ ] Analiza i raportowanie budżetu
 - [ ] Cele oszczędnościowe
 - [ ] Obsługa transakcji cyklicznych
@@ -32,3 +32,6 @@ Wymagania: Windows oraz Visual Studio z narzędziami C++ (kompilator MSVC).
 .\build.ps1
 .\build\budzet.exe
 ```
+
+Kwoty można wpisywać z kropką lub przecinkiem (`12.50`, `12,50`), a daty jako
+`RRRR-MM-DD` lub `DD.MM.RRRR`. Pusty Enter przy dacie oznacza dzisiaj.
