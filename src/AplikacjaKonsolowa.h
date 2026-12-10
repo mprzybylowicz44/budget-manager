@@ -37,6 +37,13 @@ private:
     void dodajTransakcje(TypTransakcji typ);
     void pokazTransakcje();
     void usunTransakcje();
+    void menuCelow();
+    void pokazCele();
+    void dodajCel();
+    void wplacNaCel();
+    void usunCel();
+    void pokazPodsumowanie();
+    void ostrzezeniaPoWydatku();
 
     Budzet& budzet_;
     std::istream& we_;

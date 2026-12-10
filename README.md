@@ -18,8 +18,8 @@ Aplikacja jest obecnie w wersji tekstowej (konsola).
 - [x] Kategoryzacja wydatków
 - [x] Walidacja danych i obsługa błędów
 - [x] Zarządzanie profilem użytkownika
-- [ ] Analiza i raportowanie budżetu
-- [ ] Cele oszczędnościowe
+- [x] Analiza i raportowanie budżetu
+- [x] Cele oszczędnościowe
 - [ ] Obsługa transakcji cyklicznych
 - [ ] Zapis danych w pliku (dane zostają po zamknięciu programu)
 - [ ] Interfejs graficzny

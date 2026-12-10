@@ -3,7 +3,10 @@
 #include "Bledy.h"
 #include "Walidacja.h"
 
+#include <algorithm>
+#include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <utility>
 
 namespace {
@@ -33,6 +36,25 @@ std::string prawo(const std::string& tekst, std::size_t szerokosc) {
     return std::string(szerokosc - tekst.size(), ' ') + tekst;
 }
 
+std::string procent(double wartosc) {
+    std::ostringstream wy;
+    wy << std::fixed << std::setprecision(1) << wartosc << "%";
+    return wy.str();
+}
+
+double udzial(Grosze czesc, Grosze calosc) {
+    return calosc == 0 ? 0.0 : 100.0 * static_cast<double>(czesc) / static_cast<double>(calosc);
+}
+
+// Pasek postępu, np. [######----]
+std::string pasek(double procentWartosc) {
+    const int szerokosc = 20;
+    int pelne = static_cast<int>(procentWartosc / 100.0 * szerokosc);
+    pelne = std::max(0, std::min(szerokosc, pelne));
+    return "[" + std::string(static_cast<std::size_t>(pelne), '#') +
+           std::string(static_cast<std::size_t>(szerokosc - pelne), '-') + "]";
+}
+
 }  // namespace
 
 AplikacjaKonsolowa::AplikacjaKonsolowa(Budzet& budzet, std::istream& wejscie,
@@ -57,16 +79,20 @@ int AplikacjaKonsolowa::uruchom() {
                 << "2. Dodaj wydatek\n"
                 << "3. Lista transakcji\n"
                 << "4. Usun transakcje\n"
-                << "5. Profil\n"
+                << "5. Cele oszczednosciowe\n"
+                << "6. Podsumowanie finansowe\n"
+                << "7. Profil\n"
                 << "0. Wyjscie\n";
-            int wybor = zapytajLiczbe("Wybor", 0, 5);
+            int wybor = zapytajLiczbe("Wybor", 0, 7);
             try {
                 switch (wybor) {
                     case 1: dodajTransakcje(TypTransakcji::Przychod); break;
                     case 2: dodajTransakcje(TypTransakcji::Wydatek); break;
                     case 3: pokazTransakcje(); break;
                     case 4: usunTransakcje(); break;
-                    case 5: menuProfilu(); break;
+                    case 5: menuCelow(); break;
+                    case 6: pokazPodsumowanie(); break;
+                    case 7: menuProfilu(); break;
                     default:
                         wy_ << "Do zobaczenia!\n";
                         return 0;
@@ -209,6 +235,20 @@ void AplikacjaKonsolowa::dodajTransakcje(TypTransakcji typ) {
     std::string opis = zapytajTekst("Opis");
     budzet_.dodajTransakcje(TransakcjaJednorazowa(typ, kwota, opis, kategoria, data));
     wy_ << "Dodano " << nazwa(typ) << ": " << zl(kwota) << ".\n";
+    if (typ == TypTransakcji::Wydatek) {
+        ostrzezeniaPoWydatku();
+    }
+}
+
+void AplikacjaKonsolowa::ostrzezeniaPoWydatku() {
+    Podsumowanie p = budzet_.podsumowanie(dzisiaj_);
+    if (p.miesiecznyLimit > 0 && p.wydatkiWMiesiacu > p.miesiecznyLimit) {
+        blad("Uwaga: przekroczono miesieczny limit wydatkow (" + zl(p.wydatkiWMiesiacu) + " z " +
+             zl(p.miesiecznyLimit) + ").");
+    }
+    if (p.saldo < 0) {
+        blad("Uwaga: saldo jest ujemne (" + zl(p.saldo) + ").");
+    }
 }
 
 void AplikacjaKonsolowa::pokazTransakcje() {
@@ -225,7 +265,6 @@ void AplikacjaKonsolowa::pokazTransakcje() {
             << lewo(nazwa(t.typ()), 10) << prawo(zeZnakiem(t.wplywNaSaldo()), 12) << "  "
             << lewo(nazwa(t.kategoria()), 15) << t.opis() << "\n";
     }
-    wy_ << "Saldo: " << zl(budzet_.saldo()) << "\n";
 }
 
 void AplikacjaKonsolowa::usunTransakcje() {
@@ -240,4 +279,129 @@ void AplikacjaKonsolowa::usunTransakcje() {
     }
     budzet_.usunTransakcje(static_cast<std::size_t>(numer - 1));
     wy_ << "Usunieto transakcje.\n";
+}
+
+// ======================= Cele oszczędnościowe =======================
+
+void AplikacjaKonsolowa::menuCelow() {
+    while (true) {
+        wy_ << "\n------ CELE OSZCZEDNOSCIOWE ------\n"
+            << "1. Lista celow\n"
+            << "2. Nowy cel\n"
+            << "3. Wplata na cel\n"
+            << "4. Usun cel\n"
+            << "0. Powrot\n";
+        int wybor = zapytajLiczbe("Wybor", 0, 4);
+        try {
+            switch (wybor) {
+                case 1: pokazCele(); break;
+                case 2: dodajCel(); break;
+                case 3: wplacNaCel(); break;
+                case 4: usunCel(); break;
+                default: return;
+            }
+        } catch (const BladDanych& e) {
+            blad(e.what());
+        }
+    }
+}
+
+void AplikacjaKonsolowa::pokazCele() {
+    const auto& lista = budzet_.cele();
+    if (lista.empty()) {
+        wy_ << "Brak celow oszczednosciowych.\n";
+        return;
+    }
+    wy_ << "\n";
+    for (std::size_t i = 0; i < lista.size(); ++i) {
+        const CelOszczednosciowy& cel = lista[i];
+        wy_ << lewo(std::to_string(i + 1) + ".", 5) << lewo(cel.nazwa(), 20) << pasek(cel.postepProcent())
+            << " " << prawo(procent(cel.postepProcent()), 6) << "  " << zl(cel.zgromadzono()) << " / "
+            << zl(cel.kwotaDocelowa());
+        if (cel.czyOsiagniety()) {
+            wy_ << "  OSIAGNIETY";
+        } else {
+            wy_ << "  (brakuje " << zl(cel.pozostalo()) << ")";
+        }
+        wy_ << "\n";
+    }
+}
+
+void AplikacjaKonsolowa::dodajCel() {
+    wy_ << "\n--- Nowy cel oszczednosciowy ---\n";
+    std::string nazwaCelu = zapytajTekst("Nazwa celu");
+    Grosze kwota = zapytajKwote("Kwota docelowa (zl)", false);
+    budzet_.dodajCel(CelOszczednosciowy(nazwaCelu, kwota));
+    wy_ << "Dodano cel \"" << nazwaCelu << "\".\n";
+}
+
+void AplikacjaKonsolowa::wplacNaCel() {
+    pokazCele();
+    if (budzet_.cele().empty()) {
+        return;
+    }
+    int numer = zapytajLiczbe("Numer celu (0 = anuluj)", 0, static_cast<int>(budzet_.cele().size()));
+    if (numer == 0) {
+        return;
+    }
+    std::size_t indeks = static_cast<std::size_t>(numer - 1);
+    wy_ << "Dostepne saldo: " << zl(budzet_.saldo()) << "\n";
+    Grosze kwota = zapytajKwote("Kwota wplaty (zl)", false);
+    budzet_.wplacNaCel(indeks, kwota);
+    const CelOszczednosciowy& cel = budzet_.cele()[indeks];
+    wy_ << "Wplacono " << zl(kwota) << ". Postep: " << procent(cel.postepProcent()) << "\n";
+    if (cel.czyOsiagniety()) {
+        wy_ << "Gratulacje! Cel \"" << cel.nazwa() << "\" zostal osiagniety.\n";
+    }
+}
+
+void AplikacjaKonsolowa::usunCel() {
+    pokazCele();
+    if (budzet_.cele().empty()) {
+        return;
+    }
+    int numer = zapytajLiczbe("Numer celu do usuniecia (0 = anuluj)", 0,
+                              static_cast<int>(budzet_.cele().size()));
+    if (numer == 0) {
+        return;
+    }
+    std::size_t indeks = static_cast<std::size_t>(numer - 1);
+    Grosze zwrot = budzet_.cele()[indeks].zgromadzono();
+    budzet_.usunCel(indeks);
+    wy_ << "Usunieto cel. Odlozone srodki (" << zl(zwrot) << ") wracaja do salda.\n";
+}
+
+// ======================= Podsumowanie =======================
+
+void AplikacjaKonsolowa::pokazPodsumowanie() {
+    Podsumowanie p = budzet_.podsumowanie(dzisiaj_);
+    const std::size_t s = 24;
+    const std::size_t k = 14;
+    wy_ << "\n===== PODSUMOWANIE FINANSOWE (" << dzisiaj_.tekst() << ") =====\n"
+        << lewo("Saldo poczatkowe:", s) << prawo(formatujKwote(p.saldoPoczatkowe), k) << " zl\n"
+        << lewo("Suma przychodow:", s) << prawo("+" + formatujKwote(p.przychody), k) << " zl\n"
+        << lewo("Suma wydatkow:", s) << prawo("-" + formatujKwote(p.wydatki), k) << " zl\n"
+        << lewo("Odlozone na cele:", s) << prawo("-" + formatujKwote(p.odlozoneNaCele), k) << " zl\n"
+        << std::string(s + k + 3, '-') << "\n"
+        << lewo("AKTUALNE SALDO:", s) << prawo(formatujKwote(p.saldo), k) << " zl\n";
+
+    if (!p.wydatkiWgKategorii.empty()) {
+        wy_ << "\nWydatki wg kategorii:\n";
+        for (const auto& [kategoria, kwota] : p.wydatkiWgKategorii) {
+            wy_ << "  " << lewo(nazwa(kategoria), 16) << prawo(zl(kwota), 14) << "  "
+                << prawo(procent(udzial(kwota, p.wydatki)), 6) << "\n";
+        }
+    }
+
+    wy_ << "\nWydatki w tym miesiacu: " << zl(p.wydatkiWMiesiacu);
+    if (p.miesiecznyLimit > 0) {
+        wy_ << " z limitu " << zl(p.miesiecznyLimit) << " ("
+            << procent(udzial(p.wydatkiWMiesiacu, p.miesiecznyLimit)) << ")";
+        if (p.wydatkiWMiesiacu > p.miesiecznyLimit) {
+            wy_ << "  LIMIT PRZEKROCZONY";
+        }
+    }
+    wy_ << "\nLiczba transakcji: " << p.liczbaTransakcji << "\n"
+        << "Cele oszczednosciowe: " << p.liczbaCelow << " (osiagniete: " << p.celeOsiagniete
+        << ")\n";
 }

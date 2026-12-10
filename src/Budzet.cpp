@@ -3,6 +3,7 @@
 #include "Bledy.h"
 
 #include <algorithm>
+#include <map>
 #include <string>
 
 const Profil& Budzet::profil() const {
@@ -38,6 +39,23 @@ void Budzet::usunTransakcje(std::size_t indeks) {
     transakcje_.erase(transakcje_.begin() + static_cast<std::ptrdiff_t>(indeks));
 }
 
+void Budzet::dodajCel(CelOszczednosciowy cel) {
+    cele_.push_back(std::move(cel));
+}
+
+void Budzet::wplacNaCel(std::size_t indeks, Grosze kwota) {
+    sprawdzIndeks(indeks, cele_.size(), "celu");
+    if (kwota > saldo()) {
+        throw BladDanych("Za malo srodkow: aktualne saldo to " + formatujKwote(saldo()) + " zl.");
+    }
+    cele_[indeks].wplac(kwota);
+}
+
+void Budzet::usunCel(std::size_t indeks) {
+    sprawdzIndeks(indeks, cele_.size(), "celu");
+    cele_.erase(cele_.begin() + static_cast<std::ptrdiff_t>(indeks));
+}
+
 Grosze Budzet::sumaPrzychodow() const {
     Grosze suma = 0;
     for (const TransakcjaJednorazowa& t : transakcje_) {
@@ -58,9 +76,53 @@ Grosze Budzet::sumaWydatkow() const {
     return suma;
 }
 
+Grosze Budzet::sumaOdlozonaNaCele() const {
+    Grosze suma = 0;
+    for (const CelOszczednosciowy& cel : cele_) {
+        suma += cel.zgromadzono();
+    }
+    return suma;
+}
+
 Grosze Budzet::saldo() const {
     Grosze poczatkowe = profil_ ? profil_->saldoPoczatkowe() : 0;
-    return poczatkowe + sumaPrzychodow() - sumaWydatkow();
+    return poczatkowe + sumaPrzychodow() - sumaWydatkow() - sumaOdlozonaNaCele();
+}
+
+Podsumowanie Budzet::podsumowanie(const Data& dzisiaj) const {
+    Podsumowanie p;
+    p.saldoPoczatkowe = profil_ ? profil_->saldoPoczatkowe() : 0;
+    p.miesiecznyLimit = profil_ ? profil_->miesiecznyLimit() : 0;
+    p.przychody = sumaPrzychodow();
+    p.wydatki = sumaWydatkow();
+    p.odlozoneNaCele = sumaOdlozonaNaCele();
+    p.saldo = saldo();
+    p.liczbaTransakcji = transakcje_.size();
+    p.liczbaCelow = cele_.size();
+
+    std::map<Kategoria, Grosze> wgKategorii;
+    for (const TransakcjaJednorazowa& t : transakcje_) {
+        if (t.typ() != TypTransakcji::Wydatek) {
+            continue;
+        }
+        wgKategorii[t.kategoria()] += t.kwota();
+        if (t.data().rok() == dzisiaj.rok() && t.data().miesiac() == dzisiaj.miesiac()) {
+            p.wydatkiWMiesiacu += t.kwota();
+        }
+    }
+    for (Kategoria k : wszystkieKategorie()) {
+        auto znaleziona = wgKategorii.find(k);
+        if (znaleziona != wgKategorii.end()) {
+            p.wydatkiWgKategorii.emplace_back(k, znaleziona->second);
+        }
+    }
+
+    for (const CelOszczednosciowy& cel : cele_) {
+        if (cel.czyOsiagniety()) {
+            ++p.celeOsiagniete;
+        }
+    }
+    return p;
 }
 
 void Budzet::sprawdzIndeks(std::size_t indeks, std::size_t rozmiar, const char* czego) {
