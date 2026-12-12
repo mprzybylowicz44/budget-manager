@@ -22,6 +22,7 @@ Aplikacja jest obecnie w wersji tekstowej (konsola).
 - [x] Cele oszczędnościowe
 - [x] Obsługa transakcji cyklicznych
 - [x] Zapis danych w pliku (dane zostają po zamknięciu programu)
+- [x] Testy jednostkowe modelu obiektowego
 - [ ] Interfejs graficzny
 
 ## Kompilacja i uruchomienie
@@ -38,3 +39,13 @@ Kwoty można wpisywać z kropką lub przecinkiem (`12.50`, `12,50`), a daty jako
 
 Dane zapisują się w pliku `budzet.dat`. Można podać własny plik:
 `.\build\budzet.exe moj_budzet.dat`.
+
+## Testy jednostkowe
+
+Testy sprawdzają każdą klasę modelu osobno (kwoty, daty, transakcje, cele,
+profil, budżet), także błędne dane, które muszą zostać odrzucone.
+
+```powershell
+.\build.ps1
+.\test.ps1
+```
