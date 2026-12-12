@@ -30,6 +30,9 @@ std::string sprawdzTekst(const std::string& tekst, const std::string& pole) {
         throw BladDanych("Pole \"" + pole + "\" moze miec najwyzej " +
                          std::to_string(MAKS_DLUGOSC_TEKSTU) + " znakow.");
     }
+    if (s.find('|') != std::string::npos) {
+        throw BladDanych("Pole \"" + pole + "\" nie moze zawierac znaku |.");
+    }
     return s;
 }
 

@@ -39,6 +39,30 @@ void Budzet::usunTransakcje(std::size_t indeks) {
     transakcje_.erase(transakcje_.begin() + static_cast<std::ptrdiff_t>(indeks));
 }
 
+void Budzet::dodajCykliczna(TransakcjaCykliczna transakcja) {
+    cykliczne_.push_back(std::move(transakcja));
+}
+
+void Budzet::usunCykliczna(std::size_t indeks) {
+    sprawdzIndeks(indeks, cykliczne_.size(), "transakcji cyklicznej");
+    cykliczne_.erase(cykliczne_.begin() + static_cast<std::ptrdiff_t>(indeks));
+}
+
+int Budzet::zaksiegujCykliczne(const Data& dzisiaj) {
+    // Bezpiecznik: przy bardzo starej dacie początkowej nie księgujemy w nieskończoność.
+    const int MAKS_NA_POZYCJE = 1000;
+    int licznik = 0;
+    for (TransakcjaCykliczna& cykliczna : cykliczne_) {
+        int ile = 0;
+        while (cykliczna.czyWymagalna(dzisiaj) && ile < MAKS_NA_POZYCJE) {
+            dodajTransakcje(cykliczna.zaksieguj());
+            ++ile;
+        }
+        licznik += ile;
+    }
+    return licznik;
+}
+
 void Budzet::dodajCel(CelOszczednosciowy cel) {
     cele_.push_back(std::move(cel));
 }

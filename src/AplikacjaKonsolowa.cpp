@@ -1,6 +1,7 @@
 #include "AplikacjaKonsolowa.h"
 
 #include "Bledy.h"
+#include "PlikBudzetu.h"
 #include "Walidacja.h"
 
 #include <algorithm>
@@ -58,8 +59,13 @@ std::string pasek(double procentWartosc) {
 }  // namespace
 
 AplikacjaKonsolowa::AplikacjaKonsolowa(Budzet& budzet, std::istream& wejscie,
-                                       std::ostream& wyjscie, Data dzisiaj)
-    : budzet_(budzet), we_(wejscie), wy_(wyjscie), dzisiaj_(dzisiaj) {}
+                                       std::ostream& wyjscie, std::string sciezkaPliku,
+                                       Data dzisiaj)
+    : budzet_(budzet),
+      we_(wejscie),
+      wy_(wyjscie),
+      sciezka_(std::move(sciezkaPliku)),
+      dzisiaj_(dzisiaj) {}
 
 // ======================= Pętla główna =======================
 
@@ -73,28 +79,37 @@ int AplikacjaKonsolowa::uruchom() {
             wy_ << "Witaj, " << budzet_.profil().imie() << "!\n";
         }
 
+        int zaksiegowane = budzet_.zaksiegujCykliczne(dzisiaj_);
+        if (zaksiegowane > 0) {
+            wy_ << "Zaksiegowano platnosci cykliczne: " << zaksiegowane << "\n";
+            zapisz();
+        }
+
         while (true) {
             wy_ << "\n========== MENU ==========\n"
                 << "1. Dodaj przychod\n"
                 << "2. Dodaj wydatek\n"
                 << "3. Lista transakcji\n"
                 << "4. Usun transakcje\n"
-                << "5. Cele oszczednosciowe\n"
-                << "6. Podsumowanie finansowe\n"
-                << "7. Profil\n"
+                << "5. Transakcje cykliczne\n"
+                << "6. Cele oszczednosciowe\n"
+                << "7. Podsumowanie finansowe\n"
+                << "8. Profil\n"
                 << "0. Wyjscie\n";
-            int wybor = zapytajLiczbe("Wybor", 0, 7);
+            int wybor = zapytajLiczbe("Wybor", 0, 8);
             try {
                 switch (wybor) {
                     case 1: dodajTransakcje(TypTransakcji::Przychod); break;
                     case 2: dodajTransakcje(TypTransakcji::Wydatek); break;
                     case 3: pokazTransakcje(); break;
                     case 4: usunTransakcje(); break;
-                    case 5: menuCelow(); break;
-                    case 6: pokazPodsumowanie(); break;
-                    case 7: menuProfilu(); break;
+                    case 5: menuCyklicznych(); break;
+                    case 6: menuCelow(); break;
+                    case 7: pokazPodsumowanie(); break;
+                    case 8: menuProfilu(); break;
                     default:
-                        wy_ << "Do zobaczenia!\n";
+                        zapisz();
+                        wy_ << "Dane zapisane. Do zobaczenia!\n";
                         return 0;
                 }
             } catch (const BladDanych& e) {
@@ -102,6 +117,9 @@ int AplikacjaKonsolowa::uruchom() {
             }
         }
     } catch (const KoniecWejscia&) {
+        if (budzet_.maProfil()) {
+            zapisz();
+        }
         wy_ << "Koniec danych wejsciowych - zamykam program.\n";
         return 0;
     }
@@ -183,8 +201,29 @@ Kategoria AplikacjaKonsolowa::zapytajKategorie() {
     return kategorie[static_cast<std::size_t>(wybor - 1)];
 }
 
+Czestotliwosc AplikacjaKonsolowa::zapytajCzestotliwosc() {
+    const auto& lista = wszystkieCzestotliwosci();
+    wy_ << "Czestotliwosc:\n";
+    for (std::size_t i = 0; i < lista.size(); ++i) {
+        wy_ << "  " << i + 1 << ". " << nazwa(lista[i]) << "\n";
+    }
+    int wybor = zapytajLiczbe("Czestotliwosc (numer)", 1, static_cast<int>(lista.size()));
+    return lista[static_cast<std::size_t>(wybor - 1)];
+}
+
 void AplikacjaKonsolowa::blad(const std::string& komunikat) {
     wy_ << "  ! " << komunikat << "\n";
+}
+
+void AplikacjaKonsolowa::zapisz() {
+    if (sciezka_.empty()) {
+        return;
+    }
+    try {
+        PlikBudzetu::zapisz(budzet_, sciezka_);
+    } catch (const BladDanych& e) {
+        blad(std::string("Nie udalo sie zapisac danych: ") + e.what());
+    }
 }
 
 // ======================= Profil =======================
@@ -194,6 +233,7 @@ void AplikacjaKonsolowa::utworzProfil() {
     Grosze saldo = zapytajKwote("Saldo poczatkowe (zl)", true);
     Grosze limit = zapytajKwote("Miesieczny limit wydatkow (zl, 0 = brak)", true);
     budzet_.utworzProfil(Profil(imie, saldo, limit));
+    zapisz();
     wy_ << "Profil utworzony. Witaj, " << imie << "!\n";
 }
 
@@ -221,6 +261,7 @@ void AplikacjaKonsolowa::menuProfilu() {
         } else {
             edytowany.ustawMiesiecznyLimit(zapytajKwote("Nowy limit (zl, 0 = brak)", true));
         }
+        zapisz();
         wy_ << "Zapisano zmiany.\n";
     }
 }
@@ -234,6 +275,7 @@ void AplikacjaKonsolowa::dodajTransakcje(TypTransakcji typ) {
     Kategoria kategoria = zapytajKategorie();
     std::string opis = zapytajTekst("Opis");
     budzet_.dodajTransakcje(TransakcjaJednorazowa(typ, kwota, opis, kategoria, data));
+    zapisz();
     wy_ << "Dodano " << nazwa(typ) << ": " << zl(kwota) << ".\n";
     if (typ == TypTransakcji::Wydatek) {
         ostrzezeniaPoWydatku();
@@ -278,7 +320,83 @@ void AplikacjaKonsolowa::usunTransakcje() {
         return;
     }
     budzet_.usunTransakcje(static_cast<std::size_t>(numer - 1));
+    zapisz();
     wy_ << "Usunieto transakcje.\n";
+}
+
+// ======================= Transakcje cykliczne =======================
+
+void AplikacjaKonsolowa::menuCyklicznych() {
+    while (true) {
+        wy_ << "\n------ TRANSAKCJE CYKLICZNE ------\n"
+            << "1. Lista\n"
+            << "2. Dodaj\n"
+            << "3. Usun\n"
+            << "0. Powrot\n";
+        int wybor = zapytajLiczbe("Wybor", 0, 3);
+        try {
+            switch (wybor) {
+                case 1: pokazCykliczne(); break;
+                case 2: dodajCykliczna(); break;
+                case 3: usunCykliczna(); break;
+                default: return;
+            }
+        } catch (const BladDanych& e) {
+            blad(e.what());
+        }
+    }
+}
+
+void AplikacjaKonsolowa::pokazCykliczne() {
+    const auto& lista = budzet_.cykliczne();
+    if (lista.empty()) {
+        wy_ << "Brak transakcji cyklicznych.\n";
+        return;
+    }
+    wy_ << "\n" << lewo("Nr", 5) << lewo("Typ", 10) << prawo("Kwota", 12) << "  "
+        << lewo("Kategoria", 15) << lewo("Opis", 20) << "Termin\n";
+    for (std::size_t i = 0; i < lista.size(); ++i) {
+        const TransakcjaCykliczna& c = lista[i];
+        wy_ << lewo(std::to_string(i + 1) + ".", 5) << lewo(nazwa(c.typ()), 10)
+            << prawo(zeZnakiem(c.wplywNaSaldo()), 12) << "  " << lewo(nazwa(c.kategoria()), 15)
+            << lewo(c.opis(), 20) << c.opisTerminu() << "\n";
+    }
+}
+
+void AplikacjaKonsolowa::dodajCykliczna() {
+    wy_ << "\n--- Nowa transakcja cykliczna ---\n";
+    int typ = zapytajLiczbe("Typ (1 = przychod, 2 = wydatek)", 1, 2);
+    Grosze kwota = zapytajKwote("Kwota (zl)", false);
+    Czestotliwosc czestotliwosc = zapytajCzestotliwosc();
+    Data pierwsza = zapytajDate("Data pierwszej platnosci");
+    Kategoria kategoria = zapytajKategorie();
+    std::string opis = zapytajTekst("Opis");
+
+    budzet_.dodajCykliczna(TransakcjaCykliczna(
+        typ == 1 ? TypTransakcji::Przychod : TypTransakcji::Wydatek, kwota, opis, kategoria,
+        czestotliwosc, pierwsza));
+    int zaksiegowane = budzet_.zaksiegujCykliczne(dzisiaj_);
+    zapisz();
+    wy_ << "Dodano transakcje cykliczna.\n";
+    if (zaksiegowane > 0) {
+        wy_ << "Zaksiegowano platnosci, ktorych termin juz minal: " << zaksiegowane << "\n";
+    }
+    wy_ << "Nastepna platnosc: " << budzet_.cykliczne().back().nastepnaPlatnosc().tekst() << "\n";
+}
+
+void AplikacjaKonsolowa::usunCykliczna() {
+    pokazCykliczne();
+    if (budzet_.cykliczne().empty()) {
+        return;
+    }
+    int numer = zapytajLiczbe("Numer do usuniecia (0 = anuluj)", 0,
+                              static_cast<int>(budzet_.cykliczne().size()));
+    if (numer == 0) {
+        return;
+    }
+    budzet_.usunCykliczna(static_cast<std::size_t>(numer - 1));
+    zapisz();
+    wy_ << "Usunieto. Zaksiegowane juz platnosci zostaja na liscie transakcji.\n";
 }
 
 // ======================= Cele oszczędnościowe =======================
@@ -332,6 +450,7 @@ void AplikacjaKonsolowa::dodajCel() {
     std::string nazwaCelu = zapytajTekst("Nazwa celu");
     Grosze kwota = zapytajKwote("Kwota docelowa (zl)", false);
     budzet_.dodajCel(CelOszczednosciowy(nazwaCelu, kwota));
+    zapisz();
     wy_ << "Dodano cel \"" << nazwaCelu << "\".\n";
 }
 
@@ -348,6 +467,7 @@ void AplikacjaKonsolowa::wplacNaCel() {
     wy_ << "Dostepne saldo: " << zl(budzet_.saldo()) << "\n";
     Grosze kwota = zapytajKwote("Kwota wplaty (zl)", false);
     budzet_.wplacNaCel(indeks, kwota);
+    zapisz();
     const CelOszczednosciowy& cel = budzet_.cele()[indeks];
     wy_ << "Wplacono " << zl(kwota) << ". Postep: " << procent(cel.postepProcent()) << "\n";
     if (cel.czyOsiagniety()) {
@@ -368,6 +488,7 @@ void AplikacjaKonsolowa::usunCel() {
     std::size_t indeks = static_cast<std::size_t>(numer - 1);
     Grosze zwrot = budzet_.cele()[indeks].zgromadzono();
     budzet_.usunCel(indeks);
+    zapisz();
     wy_ << "Usunieto cel. Odlozone srodki (" << zl(zwrot) << ") wracaja do salda.\n";
 }
 
@@ -404,4 +525,22 @@ void AplikacjaKonsolowa::pokazPodsumowanie() {
     wy_ << "\nLiczba transakcji: " << p.liczbaTransakcji << "\n"
         << "Cele oszczednosciowe: " << p.liczbaCelow << " (osiagniete: " << p.celeOsiagniete
         << ")\n";
+
+    // Najbliższe płatności cykliczne, posortowane po terminie.
+    std::vector<const TransakcjaCykliczna*> nadchodzace;
+    for (const TransakcjaCykliczna& c : budzet_.cykliczne()) {
+        nadchodzace.push_back(&c);
+    }
+    std::sort(nadchodzace.begin(), nadchodzace.end(),
+              [](const TransakcjaCykliczna* a, const TransakcjaCykliczna* b) {
+                  return a->nastepnaPlatnosc() < b->nastepnaPlatnosc();
+              });
+    if (!nadchodzace.empty()) {
+        wy_ << "\nNajblizsze platnosci cykliczne:\n";
+        for (std::size_t i = 0; i < nadchodzace.size() && i < 5; ++i) {
+            const TransakcjaCykliczna* c = nadchodzace[i];
+            wy_ << "  " << lewo(c->nastepnaPlatnosc().tekst(), 12)
+                << prawo(zeZnakiem(c->wplywNaSaldo()), 12) << "  " << c->opis() << "\n";
+        }
+    }
 }

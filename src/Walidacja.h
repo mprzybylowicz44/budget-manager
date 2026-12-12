@@ -11,7 +11,8 @@
 // który dokleja np. PowerShell przy przekazywaniu danych do programu.
 std::string przytnij(const std::string& tekst);
 
-// Zwraca przycięty tekst albo rzuca BladDanych, gdy jest pusty lub za długi.
+// Zwraca przycięty tekst albo rzuca BladDanych, gdy jest pusty, za długi
+// lub zawiera znak '|' (używany jako separator w pliku z danymi).
 std::string sprawdzTekst(const std::string& tekst, const std::string& pole);
 
 // Zwraca kwotę albo rzuca BladDanych, gdy nie jest większa od zera.

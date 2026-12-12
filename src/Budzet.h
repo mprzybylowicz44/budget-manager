@@ -42,6 +42,16 @@ public:
     void dodajTransakcje(TransakcjaJednorazowa transakcja);
     void usunTransakcje(std::size_t indeks);
 
+    // ----- Transakcje cykliczne -----
+    const std::vector<TransakcjaCykliczna>& cykliczne() const { return cykliczne_; }
+    void dodajCykliczna(TransakcjaCykliczna transakcja);
+    void usunCykliczna(std::size_t indeks);
+
+    // Zamienia wszystkie płatności cykliczne, których termin minął
+    // (do podanego dnia włącznie), na transakcje jednorazowe.
+    // Zwraca liczbę zaksięgowanych płatności.
+    int zaksiegujCykliczne(const Data& dzisiaj);
+
     // ----- Cele oszczędnościowe -----
     const std::vector<CelOszczednosciowy>& cele() const { return cele_; }
     void dodajCel(CelOszczednosciowy cel);
@@ -63,5 +73,6 @@ private:
 
     std::optional<Profil> profil_;
     std::vector<TransakcjaJednorazowa> transakcje_;
+    std::vector<TransakcjaCykliczna> cykliczne_;
     std::vector<CelOszczednosciowy> cele_;
 };

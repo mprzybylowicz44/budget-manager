@@ -2,6 +2,7 @@
 
 #include "Bledy.h"
 
+#include <algorithm>
 #include <ctime>
 #include <iomanip>
 #include <sstream>
@@ -63,4 +64,28 @@ std::string Data::tekst() const {
     wy << std::setfill('0') << std::setw(4) << rok_ << "-" << std::setw(2) << miesiac_ << "-"
        << std::setw(2) << dzien_;
     return wy.str();
+}
+
+Data Data::poDniach(int dni) const {
+    int r = rok_;
+    int m = miesiac_;
+    int d = dzien_;
+    for (int i = 0; i < dni; ++i) {
+        if (++d > dniWMiesiacu(r, m)) {
+            d = 1;
+            if (++m > 12) {
+                m = 1;
+                ++r;
+            }
+        }
+    }
+    return Data(r, m, d);
+}
+
+Data Data::poMiesiacach(int miesiace) const {
+    int liczonyOdZera = (miesiac_ - 1) + miesiace;
+    int r = rok_ + liczonyOdZera / 12;
+    int m = liczonyOdZera % 12 + 1;
+    int d = std::min(dzien_, dniWMiesiacu(r, m));
+    return Data(r, m, d);
 }

@@ -23,6 +23,12 @@ public:
     // Tekst w formacie "RRRR-MM-DD".
     std::string tekst() const;
 
+    // Data przesunięta o podaną liczbę dni (dni >= 0).
+    Data poDniach(int dni) const;
+    // Data przesunięta o podaną liczbę miesięcy. Gdy dnia nie ma
+    // w docelowym miesiącu, wybiera ostatni dzień (31.01 + 1 miesiąc = 28.02).
+    Data poMiesiacach(int miesiace) const;
+
     bool operator==(const Data& inna) const { return klucz() == inna.klucz(); }
     bool operator!=(const Data& inna) const { return klucz() != inna.klucz(); }
     bool operator<(const Data& inna) const { return klucz() < inna.klucz(); }

@@ -20,8 +20,8 @@ Aplikacja jest obecnie w wersji tekstowej (konsola).
 - [x] Zarządzanie profilem użytkownika
 - [x] Analiza i raportowanie budżetu
 - [x] Cele oszczędnościowe
-- [ ] Obsługa transakcji cyklicznych
-- [ ] Zapis danych w pliku (dane zostają po zamknięciu programu)
+- [x] Obsługa transakcji cyklicznych
+- [x] Zapis danych w pliku (dane zostają po zamknięciu programu)
 - [ ] Interfejs graficzny
 
 ## Kompilacja i uruchomienie
@@ -35,3 +35,6 @@ Wymagania: Windows oraz Visual Studio z narzędziami C++ (kompilator MSVC).
 
 Kwoty można wpisywać z kropką lub przecinkiem (`12.50`, `12,50`), a daty jako
 `RRRR-MM-DD` lub `DD.MM.RRRR`. Pusty Enter przy dacie oznacza dzisiaj.
+
+Dane zapisują się w pliku `budzet.dat`. Można podać własny plik:
+`.\build\budzet.exe moj_budzet.dat`.

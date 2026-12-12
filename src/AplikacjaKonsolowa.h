@@ -14,8 +14,10 @@ struct KoniecWejscia {};
 // a w testach napisy w pamięci (std::istringstream / std::ostringstream).
 class AplikacjaKonsolowa {
 public:
+    // sciezkaPliku: gdzie zapisywać dane; pusty tekst = bez zapisu (testy).
     // dzisiaj: data "dzisiejsza" - w testach podajemy stałą, żeby wyniki były powtarzalne.
-    AplikacjaKonsolowa(Budzet& budzet, std::istream& wejscie, std::ostream& wyjscie, Data dzisiaj);
+    AplikacjaKonsolowa(Budzet& budzet, std::istream& wejscie, std::ostream& wyjscie,
+                       std::string sciezkaPliku, Data dzisiaj);
 
     // Główna pętla programu. Zwraca kod wyjścia (0 = poprawne zakończenie).
     int uruchom();
@@ -28,8 +30,10 @@ private:
     Data zapytajDate(const std::string& pytanie);
     int zapytajLiczbe(const std::string& pytanie, int od, int doWlacznie);
     Kategoria zapytajKategorie();
+    Czestotliwosc zapytajCzestotliwosc();
 
     void blad(const std::string& komunikat);
+    void zapisz();
 
     // ----- Ekrany -----
     void utworzProfil();
@@ -37,6 +41,10 @@ private:
     void dodajTransakcje(TypTransakcji typ);
     void pokazTransakcje();
     void usunTransakcje();
+    void menuCyklicznych();
+    void pokazCykliczne();
+    void dodajCykliczna();
+    void usunCykliczna();
     void menuCelow();
     void pokazCele();
     void dodajCel();
@@ -48,5 +56,6 @@ private:
     Budzet& budzet_;
     std::istream& we_;
     std::ostream& wy_;
+    std::string sciezka_;
     Data dzisiaj_;
 };

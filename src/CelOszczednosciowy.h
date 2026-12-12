@@ -7,7 +7,7 @@
 // Cel finansowy, np. "Wakacje" za 3000 zł, do którego robi się wpłaty.
 class CelOszczednosciowy {
 public:
-    CelOszczednosciowy(std::string nazwa, Grosze kwotaDocelowa);
+    CelOszczednosciowy(std::string nazwa, Grosze kwotaDocelowa, Grosze zgromadzono = 0);
 
     const std::string& nazwa() const { return nazwa_; }
     Grosze kwotaDocelowa() const { return kwotaDocelowa_; }
