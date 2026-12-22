@@ -1,0 +1,136 @@
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram name="BudgetManager" id="budget">
+    <mxGraphModel dx="2580" dy="1657" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1697" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PlikBudzetu" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="PlikBudzetu" vertex="1">
+          <mxGeometry height="111" width="615" x="40" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="PlikBudzetu" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="+ static void zapisz(const Budzet&amp; budzet, const string&amp;&#xa;    sciezka)&#xa;+ static Budzet wczytaj(const string&amp; sciezka)" vertex="1">
+          <mxGeometry height="65" width="603" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="Podsumowanie" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="«struct»  Podsumowanie" vertex="1">
+          <mxGeometry height="263" width="615" x="40" y="324" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="Podsumowanie" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="+ saldoPoczatkowe : Grosze&#xa;+ przychody : Grosze&#xa;+ wydatki : Grosze&#xa;+ odlozoneNaCele : Grosze&#xa;+ saldo : Grosze&#xa;+ wydatkiWgKategorii : vector&lt;pair&lt;Kategoria, Grosze&gt;&gt;&#xa;+ wydatkiWMiesiacu : Grosze&#xa;+ miesiecznyLimit : Grosze&#xa;+ liczbaTransakcji : size_t&#xa;+ liczbaCelow : size_t&#xa;+ celeOsiagniete : size_t" vertex="1">
+          <mxGeometry height="217" width="603" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="Budzet" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="Budzet" vertex="1">
+          <mxGeometry height="548" width="820" x="790" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="Budzet" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="- profil_ : optional&lt;Profil&gt;&#xa;- transakcje_ : vector&lt;TransakcjaJednorazowa&gt;&#xa;- cykliczne_ : vector&lt;TransakcjaCykliczna&gt;&#xa;- cele_ : vector&lt;CelOszczednosciowy&gt;&#xa;──────────────────────────────────────────────────────────────────────────────────────&#xa;+ bool maProfil() const&#xa;+ const Profil&amp; profil() const&#xa;+ Profil&amp; profil()&#xa;+ void utworzProfil(Profil profil)&#xa;+ const vector&lt;TransakcjaJednorazowa&gt;&amp; transakcje() const&#xa;+ void dodajTransakcje(TransakcjaJednorazowa transakcja)&#xa;+ void usunTransakcje(size_t indeks)&#xa;+ const vector&lt;TransakcjaCykliczna&gt;&amp; cykliczne() const&#xa;+ void dodajCykliczna(TransakcjaCykliczna transakcja)&#xa;+ void usunCykliczna(size_t indeks)&#xa;+ int zaksiegujCykliczne(const Data&amp; dzisiaj)&#xa;+ const vector&lt;CelOszczednosciowy&gt;&amp; cele() const&#xa;+ void dodajCel(CelOszczednosciowy cel)&#xa;+ void wplacNaCel(size_t indeks, Grosze kwota)&#xa;+ void usunCel(size_t indeks)&#xa;+ Grosze sumaPrzychodow() const&#xa;+ Grosze sumaWydatkow() const&#xa;+ Grosze sumaOdlozonaNaCele() const&#xa;+ Grosze saldo() const&#xa;+ Podsumowanie podsumowanie(const Data&amp; dzisiaj) const&#xa;- static void sprawdzIndeks(size_t indeks, size_t rozmiar, const char* czego)" vertex="1">
+          <mxGeometry height="502" width="808" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="Profil" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="Profil" vertex="1">
+          <mxGeometry height="282" width="620" x="1740" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="Profil" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="- imie_ : string&#xa;- saldoPoczatkowe_ : Grosze&#xa;- miesiecznyLimit_ : Grosze&#xa;────────────────────────────────────────────────────────────────&#xa;+ Profil(string imie, Grosze saldoPoczatkowe, Grosze&#xa;    miesiecznyLimit)&#xa;+ const string&amp; imie() const&#xa;+ Grosze saldoPoczatkowe() const&#xa;+ Grosze miesiecznyLimit() const&#xa;+ void ustawImie(const string&amp; imie)&#xa;+ void ustawSaldoPoczatkowe(Grosze saldo)&#xa;+ void ustawMiesiecznyLimit(Grosze limit)" vertex="1">
+          <mxGeometry height="236" width="608" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="CelOszczednosciowy" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="CelOszczednosciowy" vertex="1">
+          <mxGeometry height="301" width="620" x="1740" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="CelOszczednosciowy" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="- nazwa_ : string&#xa;- kwotaDocelowa_ : Grosze&#xa;- zgromadzono_ : Grosze&#xa;────────────────────────────────────────────────────────────────&#xa;+ CelOszczednosciowy(string nazwa, Grosze kwotaDocelowa, Grosze&#xa;    zgromadzono = 0)&#xa;+ const string&amp; nazwa() const&#xa;+ Grosze kwotaDocelowa() const&#xa;+ Grosze zgromadzono() const&#xa;+ Grosze pozostalo() const&#xa;+ double postepProcent() const&#xa;+ bool czyOsiagniety() const&#xa;+ void wplac(Grosze kwota)" vertex="1">
+          <mxGeometry height="255" width="608" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="TransakcjaJednorazowa" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="TransakcjaJednorazowa" vertex="1">
+          <mxGeometry height="168" width="680" x="40" y="778" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="TransakcjaJednorazowa" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="- data_ : Data&#xa;───────────────────────────────────────────────────────────────────────&#xa;+ TransakcjaJednorazowa(TypTransakcji typ, Grosze kwota, string opis,&#xa;    Kategoria kategoria, Data data)&#xa;+ const Data&amp; data() const&#xa;+ string opisTerminu() const override" vertex="1">
+          <mxGeometry height="122" width="668" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="TransakcjaCykliczna" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="TransakcjaCykliczna" vertex="1">
+          <mxGeometry height="339" width="790" x="870" y="762" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="TransakcjaCykliczna" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="- czestotliwosc_ : Czestotliwosc&#xa;- nastepna_ : Data&#xa;- dzienBazowy_ : int&#xa;───────────────────────────────────────────────────────────────────────────────────&#xa;+ TransakcjaCykliczna(TypTransakcji typ, Grosze kwota, string opis, Kategoria&#xa;    kategoria, Czestotliwosc czestotliwosc, Data pierwszaPlatnosc)&#xa;+ TransakcjaCykliczna(TypTransakcji typ, Grosze kwota, string opis, Kategoria&#xa;    kategoria, Czestotliwosc czestotliwosc, Data nastepnaPlatnosc, int dzienBazowy)&#xa;+ Czestotliwosc czestotliwosc() const&#xa;+ const Data&amp; nastepnaPlatnosc() const&#xa;+ int dzienBazowy() const&#xa;+ bool czyWymagalna(const Data&amp; dzisiaj) const&#xa;+ TransakcjaJednorazowa zaksieguj()&#xa;+ string opisTerminu() const override&#xa;- Data obliczKolejnyTermin() const" vertex="1">
+          <mxGeometry height="293" width="778" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="Data" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="Data" vertex="1">
+          <mxGeometry height="472" width="615" x="40" y="1130" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="Data" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="- rok_ : int&#xa;- miesiac_ : int&#xa;- dzien_ : int&#xa;────────────────────────────────────────────────────────────────&#xa;+ Data(int rok, int miesiac, int dzien)&#xa;+ static Data zTekstu(const string&amp; tekst)&#xa;+ static Data dzisiaj()&#xa;+ static bool czyPrzestepny(int rok)&#xa;+ static int dniWMiesiacu(int rok, int miesiac)&#xa;+ int rok() const&#xa;+ int miesiac() const&#xa;+ int dzien() const&#xa;+ string tekst() const&#xa;+ Data poDniach(int dni) const&#xa;+ Data poMiesiacach(int miesiace) const&#xa;+ bool operator==(const Data&amp; inna) const&#xa;+ bool operator!=(const Data&amp; inna) const&#xa;+ bool operator&lt;(const Data&amp; inna) const&#xa;+ bool operator&lt;=(const Data&amp; inna) const&#xa;+ bool operator&gt;(const Data&amp; inna) const&#xa;+ bool operator&gt;=(const Data&amp; inna) const&#xa;- int klucz() const" vertex="1">
+          <mxGeometry height="426" width="603" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="Transakcja" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="«abstract»  Transakcja" vertex="1">
+          <mxGeometry height="301" width="820" x="790" y="1310" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="Transakcja" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="- typ_ : TypTransakcji&#xa;- kwota_ : Grosze&#xa;- opis_ : string&#xa;- kategoria_ : Kategoria&#xa;──────────────────────────────────────────────────────────────────────────────────────&#xa;+ Transakcja(TypTransakcji typ, Grosze kwota, string opis, Kategoria kategoria)&#xa;+ virtual ~Transakcja() = default&#xa;+ TypTransakcji typ() const&#xa;+ Grosze kwota() const&#xa;+ const string&amp; opis() const&#xa;+ Kategoria kategoria() const&#xa;+ Grosze wplywNaSaldo() const&#xa;+ virtual string opisTerminu() const = 0" vertex="1">
+          <mxGeometry height="255" width="808" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="Czestotliwosc" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="«enum»  Czestotliwosc" vertex="1">
+          <mxGeometry height="111" width="550" x="1810" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="Czestotliwosc" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="Tygodniowo&#xa;Miesiecznie&#xa;Rocznie" vertex="1">
+          <mxGeometry height="65" width="538" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="TypTransakcji" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="«enum»  TypTransakcji" vertex="1">
+          <mxGeometry height="92" width="550" x="1810" y="1280" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="TypTransakcji" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="Przychod&#xa;Wydatek" vertex="1">
+          <mxGeometry height="46" width="538" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="Kategoria" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="«enum»  Kategoria" vertex="1">
+          <mxGeometry height="168" width="550" x="1810" y="1460" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="Kategoria" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="Jedzenie&#xa;Rachunki&#xa;Rozrywka&#xa;Zdrowie&#xa;Wynagrodzenie&#xa;Inne" vertex="1">
+          <mxGeometry height="122" width="538" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="BladDanych" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="BladDanych" vertex="1">
+          <mxGeometry height="73" width="550" x="1810" y="985" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="BladDanych" style="text;align=left;verticalAlign=top;fontFamily=Courier New;fontSize=14;fontColor=#151515;spacing=5;whiteSpace=nowrap;" value="+ BladDanych(const string&amp; komunikat)" vertex="1">
+          <mxGeometry height="27" width="538" x="6" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="std::runtime_error" parent="1" style="swimlane;startSize=44;horizontal=1;collapsible=0;fillColor=#f0f0f0;strokeColor=#151515;fontColor=#151515;fontStyle=1;fontSize=20;swimlaneFillColor=#ffffff;" value="std::runtime_error" vertex="1">
+          <mxGeometry height="54" width="550" x="1810" y="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="29" edge="1" parent="1" source="PlikBudzetu" style="dashed=1;endArrow=open;exitX=1;exitY=0.5855855855855856;entryX=0;entryY=0.11861313868613138;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="Budzet" value="używa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="30" edge="1" parent="1" source="Budzet" style="dashed=1;endArrow=open;exitX=0;exitY=0.656934306569343;entryX=1;entryY=0.4790874524714829;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="Podsumowanie" value="zwraca">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="31" edge="1" parent="1" source="Budzet" style="startArrow=diamond;startFill=1;endArrow=none;exitX=1;exitY=0.18248175182481752;entryX=0;entryY=0.3546099290780142;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="Profil" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="32" edge="1" parent="1" source="Budzet" style="startArrow=diamond;startFill=1;endArrow=none;exitX=1;exitY=0.7664233576642335;entryX=0;entryY=0.39867109634551495;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="CelOszczednosciowy" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="33" edge="1" parent="1" source="Budzet" style="startArrow=diamond;startFill=1;endArrow=none;exitX=0.08;exitY=1;entryX=0.65;entryY=0;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="TransakcjaJednorazowa" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="34" edge="1" parent="1" source="Budzet" style="startArrow=diamond;startFill=1;endArrow=none;exitX=0.58;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="TransakcjaCykliczna" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="35" edge="1" parent="1" source="TransakcjaCykliczna" style="dashed=1;endArrow=open;exitX=0;exitY=0.3185840707964602;entryX=1;entryY=0.5476190476190477;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="TransakcjaJednorazowa" value="tworzy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="36" edge="1" parent="1" source="TransakcjaJednorazowa" style="endArrow=block;endFill=0;exitX=0.8;exitY=1;entryX=0.04;entryY=0;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="Transakcja" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="37" edge="1" parent="1" source="TransakcjaCykliczna" style="endArrow=block;endFill=0;exitX=0.6;exitY=1;entryX=0.68;entryY=0;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="Transakcja" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="38" edge="1" parent="1" source="TransakcjaJednorazowa" style="startArrow=diamond;startFill=1;endArrow=none;exitX=0.25;exitY=1;entryX=0.27642;entryY=0;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="Data" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="39" edge="1" parent="1" source="TransakcjaCykliczna" style="startArrow=diamond;startFill=1;endArrow=none;exitX=0;exitY=0.86;entryX=1;entryY=0.28;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="Data" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="40" edge="1" parent="1" source="TransakcjaCykliczna" style="dashed=1;endArrow=open;exitX=1;exitY=0.2743362831858407;entryX=0;entryY=0.5855855855855856;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="Czestotliwosc" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="41" edge="1" parent="1" source="Transakcja" style="dashed=1;endArrow=open;exitX=1;exitY=0.11627906976744186;entryX=0;entryY=0.7065217391304348;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="TypTransakcji" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="42" edge="1" parent="1" source="Transakcja" style="dashed=1;endArrow=open;exitX=1;exitY=0.7641196013289037;entryX=0;entryY=0.47619047619047616;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="Kategoria" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="43" edge="1" parent="1" source="BladDanych" style="endArrow=block;endFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#151515;fontSize=15;fontStyle=1;labelBackgroundColor=#ffffff;" target="std::runtime_error" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
